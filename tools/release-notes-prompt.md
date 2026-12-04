@@ -47,7 +47,7 @@ robocopy "C:\Base\Data\Logs\Shift.UI\W3SVC103" "\\tsclient\C\base\srv\host\e03\P
 
 ```powershell
 cd C:\base\repo\cmds-app\platform
-dotnet run --project src/Vesper.Cli -- analyze-ui-usage --since <YYYY-MM-DD> --until <YYYY-MM-DD> --csv tmp\analysis\unused-actions.csv
+dotnet run --project src/Hub.Cli -- analyze-ui-usage --since <YYYY-MM-DD> --until <YYYY-MM-DD> --csv tmp\analysis\unused-actions.csv
 ```
 
 The command reads the log directory above and `db/routing.csv`. Related helper scripts live in `C:\base\repo\cmds-app\platform\tools\`, including `analyze-iis-usage.ps1` for the raw hit inventory.
