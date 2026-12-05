@@ -16,9 +16,9 @@ Detailed release notes are [available here](version-26-5.md).
 
 ## Upcoming: version 26.6
 
-The next update to the **Demo** environment is **December 2, 2026** at 8:00 PM MST.
+The next update to the **Demo** environment is **December 2, 2026** at 8:00 PM Alberta Time.
 
-The next update to the **Live** environment is **December 9, 2026** at 8:00 PM MST.
+The next update to the **Live** environment is **December 9, 2026** at 8:00 PM Alberta Time.
 
 Draft release notes are [available here](version-26-6.md).
 
