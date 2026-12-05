@@ -2,7 +2,7 @@
 
 CMDS gets regular updates throughout the year. Each update first appears in our [**Demo**](../environments.md) environment, a safe space you can use to try things out, and then it typically goes **Live** for everyone about a week later.
 
-If you'd like to preview a new release before it goes Live, log in to Demo on or after the date listed below. Releases are deployed at 8:00 PM Mountain time.
+If you'd like to preview a new release before it goes Live, log in to Demo on or after the date listed below. Releases are deployed at 8:00 PM Alberta Time.
 
 Wondering what changed in a release? See the [release notes](release-notes.md).
 

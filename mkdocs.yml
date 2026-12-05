@@ -124,6 +124,7 @@ nav:
       - Overview: changelog/index.md
       - Release dates: changelog/release-dates.md
       - Release notes: changelog/release-notes.md
+      - Version 26.6: changelog/version-26-6.md
       - Version 26.5: changelog/version-26-5.md
       - Version 26.4: changelog/version-26-4.md
       - Version 26.3: changelog/version-26-3.md
