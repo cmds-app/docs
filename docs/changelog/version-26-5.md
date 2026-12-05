@@ -237,7 +237,7 @@ This release also improves shared components that appear on many pages. You may 
 - Department and follower subscriber lists for CMDS messages, and notification settings on person records
 - Education and training certificates and search results
 - Admin navigation, including recent links
-- Date and time selection, time zone lists, and time zone handling (Alberta adopted permanent daylight time (UTC−6) under the Official Time Act, eliminating the usual fall back on November 1, 2026)
+- Date and time selection, time zone lists, and time zone handling (Alberta adopted permanent daylight time (UTC-6) under the Official Time Act, eliminating the usual fall back on November 1, 2026)
 - Person search criteria and results, memberships, and sign-in details
 - Department checklists and role lists on groups
 - Course outlines, activity setup, and course enrolment lists
