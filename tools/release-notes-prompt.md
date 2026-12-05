@@ -11,9 +11,9 @@ You are drafting CMDS release notes. There are two outputs:
 
 ### Inputs you will be given
 
-- **Previous release branch** - e.g. `release/v26.4`
-- **New release branch** - e.g. `origin/release/v26.5` (use the remote ref, or pull first; a local release branch can lag the remote)
-- **Live deploy date and time** - e.g. `October 7, 2026 at 8:00 PM MDT`
+- **Previous release** - the code last deployed to Production, usually the newest hotfix tag of the previous version, e.g. `v26.5d`. Prefer the tag: by the time the next release is drafted, the previous release branch is often gone from the remote.
+- **New release branch** - e.g. `origin/release/v26.6` (use the remote ref, or pull first; a local release branch can lag the remote)
+- **Live deploy date and time** - e.g. `December 9, 2026 at 8:00 PM Alberta Time`. Alberta has been on permanent UTC-6 since November 1, 2026, so write `Alberta Time` for every release after that date, never MST or MDT.
 - **Demo deploy date** (optional) - used to update `release-notes.md`
 - **Release classification** - `major` or `minor`
 - **CMDS team authors** - the git author names counted as the CMDS team, for the contribution share; defaults to `Daniel Miller`
@@ -30,18 +30,28 @@ The source repository has two code trees, and both are in scope:
 
 Three generated artifacts must be fresh before you start. A stale copy silently drops pages from these notes, and nothing reports an error.
 
-1. **Refresh the routing table.** `db/routing.csv` and `config/security/routes.json` (the source of the Web Forms page labels and URLs) are generated from the `settings.TAction` table in the local database, not from the code. If the local database has not had the new release's upgrade scripts applied, regeneration reproduces the previous release's routes (this happened in 26.5). In that case, read both files from the new release branch instead (`git show <new release branch>:config/security/routes.json`), and use that copy of `routing.csv` for the usage analysis too. To regenerate:
+1. **Refresh the routing table.** `db/routing.csv` and `config/security/routes.json` (the source of the Web Forms page labels and URLs) are generated from the `settings.TAction` table in the local database and the source repo's working tree, not from the code alone. Check out the new release branch first. If the local database lacks the new release's route scripts, regeneration reproduces the previous release's routes (this happened in 26.5). Do not fall back to the copies committed on the release branch: in 26.6 the committed `routes.json` was missing 634 lines of routes.
+
+   Compare the file names in `source/InSite.Maintenance/Scripts/Upgrades/v<MAJOR>.<MINOR>/` with `ScriptName` in the local database's `utilities.Upgrade` table. Copy the missing scripts that insert into `settings.TAction` to `<scratch folder>\v<MAJOR>.<MINOR>\`, and point the runner at `<scratch folder>`, so it records each script in `utilities.Upgrade`. Pointing it at the repo's `Upgrades` folder instead runs every unapplied script in every version folder.
 
 ```powershell
-cd C:\base\repo\insite\code\source\InSite.Maintenance\bin\Debug
-.\InSite.Maintenance.exe permissions --code-path C:\base\repo\insite\code --output-path C:\base\repo\insite\code
+$repo = 'C:\base\repo\insite\code'
+$scratch = '<scratch folder>'
+cd "$repo\source\InSite.Maintenance\bin\Debug"
+.\InSite.Maintenance.exe upgrade-scripts -p $scratch
+.\InSite.Maintenance.exe permissions --code-path $repo --output-path $repo
 ```
 
-2. **Refresh the IIS logs.** Confirm that `C:\base\srv\host\e03\Production\logs\iis\W3SVC103` contains logs through the end of the usage window. If the newest `u_ex<yymmdd>.log` is older than the `--until` date, stop and ask for a fresh copy. The source is `C:\Base\Data\Logs\Shift.UI\W3SVC103` on the InSite production server, `vm-prometheus`. It is an Azure VM reachable by RDP only (SMB on port 445 is closed, so a `\\vm-prometheus\C$` path fails with error 53). Connect with local drive C: redirected (Remote Desktop Connection, Local Resources, More, Drives), then run this in the RDP session, setting `/MAXAGE` to the date of the newest log you already have:
+Regeneration also rewrites `pages.txt`, `navigation.txt`, `permission.txt`, `resources.json`, and `queries.json` under `config/security/`. Leave all seven files uncommitted for the release manager.
+
+2. **Refresh the IIS logs.** Confirm that `C:\base\srv\host\e03\Production\logs\iis\W3SVC103` contains logs through the end of the usage window. If the newest `u_ex<yymmdd>.log` is older than the `--until` date, stop and ask for a fresh copy. The source is `C:\Base\Data\Logs\Shift.UI\W3SVC103` on the InSite production server, `vm-prometheus`. It is an Azure VM reachable by RDP only (SMB on port 445 is closed, so a `\\vm-prometheus\C$` path fails with error 53). Connect with local drive C: redirected (Remote Desktop Connection, Local Resources, More, Drives), open PowerShell 7 as administrator in the RDP session, and run `C:\base\repo\insite\code\.local\fetch-iis-logs.ps1` from the redirected drive:
 
 ```powershell
-robocopy "C:\Base\Data\Logs\Shift.UI\W3SVC103" "\\tsclient\C\base\srv\host\e03\Production\logs\iis\W3SVC103" "u_ex*.log" /MAXAGE:<yyyymmdd> /XO /R:2 /W:5 /NP
+$script = '\\tsclient\C\base\repo\insite\code\.local\fetch-iis-logs.ps1'
+pwsh -ExecutionPolicy Bypass -File $script
 ```
+
+The script flushes the IIS log buffer (which is why it needs administrator), copies only the logs that are missing or have changed size, and always recopies the newest log, which IIS still holds open. On any server other than `vm-prometheus` it stops with `Source folder not found`.
 
 3. **Regenerate the unused-by-CMDS page list.** `C:\base\repo\cmds-app\platform\tmp\analysis\unused-actions.csv` (columns: `ActionUrl`, `ControllerPath`) lists every page with no production hits in the window. It is a generated artifact, not committed:
 
@@ -57,7 +67,7 @@ The command reads the log directory above and `db/routing.csv`. Related helper s
 Run the following in the source repo. Report `source/` and `src/` separately, then combined.
 
 ```powershell
-$prev = "<previous release branch>"; $next = "<new release branch>"
+$prev = "<previous release>"; $next = "<new release branch>"
 foreach ($tree in "source/", "src/") {
     git log --oneline --no-merges "$prev..$next" -- $tree | Measure-Object -Line
     git shortlog -sn --no-merges "$prev..$next" -- $tree
@@ -72,7 +82,7 @@ Derive:
 - Files changed, and lines added / deleted, per tree and combined
 - CMDS contribution share by commit count, matching author names against the **CMDS team authors** input, as a rounded percentage
 - Count of `.sql` files in `source/InSite.Maintenance/Scripts/Upgrades/v<MAJOR>.<MINOR>/` that run on deploy (test schemas such as `src/test/**/*.sql` do not count)
-- Total pages on the platform: the data-row count of `db/routing.csv` (Web Forms) plus the number of routes in `src/ui/Shift.UI/src/routes/_formroutes/formRoutes.tsx` (React)
+- Total pages on the platform: the data-row count of `db/routing.csv` (Web Forms) plus the number of React routes: route objects with an `element` in the route files under `src/ui/Shift.UI/src/routes/_formroutes/`, not counting `client/test/` and `client/react/` routes
 - Unused-by-CMDS count: the data-row count of the `unused-actions.csv` you generated for this release (exclude the header row). Recount it every release, because the number moves with the usage window.
 - Modified-page counts after exclusions: total, markup-only, code-behind-only, both, and React
 
@@ -87,7 +97,7 @@ Derive:
 
 **React pages (`src/`).**
 
-5. From `changed-files.txt`, take files under `src/ui/Shift.UI/src/routes/` (excluding `test/`). Resolve each changed component to its route by following the `element` imports in `src/ui/Shift.UI/src/routes/_formroutes/formRoutes.tsx`. The URL is the route's `path` without the leading `/`, e.g. `client/admin/records/gradebooks/search`. Use the route's `title` as the starting point for the label.
+5. From `changed-files.txt`, take files under `src/ui/Shift.UI/src/routes/` (excluding `test/` and the route definitions in `_formroutes/`). Resolve each changed component to its route by following the `element` imports in the route files under `src/ui/Shift.UI/src/routes/_formroutes/`. `admin/adminRoutes.tsx` and `portal/portalRoutes.tsx` gather the per-area files, such as `admin/_adminRecordRoutes.tsx` and `portal/_portalHomeRoutes.tsx`. Each route's `path` is absolute, and the URL is that `path` without the leading `/`, e.g. `client/admin/records/gradebooks/search`. Use the route's `title` as the starting point for the label.
 6. Skip routes under `client/test/` and `client/react/`. They are developer scaffolding, not customer pages.
 7. React pages are not in `routing.csv`, so `unused-actions.csv` cannot exclude them. Check the raw hit inventory (`analyze-iis-usage.ps1`) for the route path, with route parameters such as `:id` treated as wildcards. Include the page if it has hits in the usage window. If it has none, or the result is unclear, leave it out and list it under **Needs review**.
 
@@ -221,7 +231,7 @@ Not for publication. Generated <YYYY-MM-DD> from <prev>..<next>.
 ### After writing the files
 
 1. Update `docs/changelog/release-notes.md`:
-   - Change the **Upcoming** block's draft line from `_coming soon_` to a link to the new file.
+   - Change the **Upcoming** block's placeholder line (`Release notes will be posted here when it goes Live.`) to `Draft release notes are [available here](version-<major>-<minor>.md).`
    - When the release has gone Live: move the **Current** block into **Previous releases** (`- **Version <X>** - released <date> ([release notes](version-<x>.md))`), move **Upcoming** to **Current** with the actual Live date, and add a new **Upcoming** block for the next version. Take its dates from `release-dates.md`, or ask if they are not listed.
 2. When the release has gone Live, update `docs/changelog/release-dates.md`: move the bold **(current)** marker to the new release row.
 3. Add the new file to the `Changelog` nav in `mkdocs.yml`, above the previous version.
@@ -232,7 +242,7 @@ Not for publication. Generated <YYYY-MM-DD> from <prev>..<next>.
 - Do not run a code review or critique the changes. These notes are a release log, not a PR review.
 - Do not summarize commits or PRs one by one.
 - Do not count changes outside `source/` and `src/` (build scripts, config, docs, planning) in the statistics.
-- Do not guess URLs missing from `routes.json` or `formRoutes.tsx`.
+- Do not guess URLs missing from `routes.json` or the `_formroutes` route files.
 
 ## Notes for the release manager
 
