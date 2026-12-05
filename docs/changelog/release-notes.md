@@ -20,7 +20,7 @@ The next update to the **Demo** environment is **December 2, 2026** at 8:00 PM M
 
 The next update to the **Live** environment is **December 9, 2026** at 8:00 PM MST.
 
-Release notes will be posted here when it goes Live.
+Draft release notes are [available here](version-26-6.md).
 
 ---
 
