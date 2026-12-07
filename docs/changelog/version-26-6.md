@@ -6,14 +6,14 @@ Version 26.6 is a major release. It updates 84 pages across the platform, along 
 
 ## Highlights
 
-- Learners can submit their own education and training certificates for review, and administrators approve or reject each submission, with the reasons emailed to the learner
-- A new event registrations report lists the people registered for a class, with an Excel download
-- Invoice administrators have a new Invoicing tab on the CMDS home page, showing each user's billing rate and flagging archived accounts
+- Learners can submit their own education and training certificates for review, which administrators can subsequently approve or reject, with the reasons emailed to the learner
+- A new report on event registrations lists the people registered for a class, with an Excel download
 - Administrators can set the attendance status when editing a class registration
+- Invoice administrators have a new Invoicing tab on the CMDS home page, showing each user's billing rate and flagging archived accounts
 
 ## Updated pages
 
-The following pages were updated in this release. If you use any of them regularly, you may notice small improvements to layout or behaviour.
+The following pages were updated in this release. If you use any of them regularly, you may notice minor improvements to layout or behaviour.
 
 ### Specific to CMDS
 
